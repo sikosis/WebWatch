@@ -19,6 +19,8 @@ Please check out the [Swatch website](https://www.swatch.com/en/internet-time/ap
 
 Simply double-click the WebWatch icon to install WebWatch into the Deskbar.
 To get rid of it, right-click `WebWatch` in the Deskbar and select the `Quit` option from the pop-up menu.
+When upgrading from a build with the old application signature, remove the
+existing Deskbar item and launch WebWatch again to register the new signature.
 
 ### Building and installing
 

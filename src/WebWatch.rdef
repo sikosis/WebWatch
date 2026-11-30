@@ -1,7 +1,7 @@
 
-resource app_signature "application/x-vnd.mahlzeit.webwatch";
+resource app_signature "application/x-vnd.sikosis.webwatch";
 
-resource app_name_catalog_entry "x-vnd.mahlzeit.webwatch:System name:WebWatch";
+resource app_name_catalog_entry "x-vnd.sikosis.webwatch:System name:WebWatch";
 
 resource app_version {
 	major      = 1,
