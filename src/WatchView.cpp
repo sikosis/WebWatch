@@ -141,18 +141,19 @@ void WatchView::MessageReceived(BMessage* msg)
 }
 
 
-void WatchView::OnAboutRequested()
-{
+void WatchView::OnAboutRequested() {
 	BString text = B_TRANSLATE("WebWatch %1"
 		"\nAn internet time clock for your Deskbar\n\n"
 		"Created by Matthijs Hollemans\n"
 		"mahlzeit@users.sourceforge.net\n\n"
 		"Thanks to Jason Parks for his help.\n");
 	text.ReplaceFirst("%1", VERSION);
+	text << "\nNovember 2026 - Revived by Sikosis";
 	BAlert* alert = new BAlert(NULL, text.String(), B_TRANSLATE("OK"));
 	alert->SetFlags(alert->Flags() | B_CLOSE_ON_ESCAPE);
 	alert->Go(NULL);
 }
+//---------------------------------------------------------------------------------------------------------------------------------//
 
 
 void WatchView::OnQuitRequested()
