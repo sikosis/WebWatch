@@ -44,7 +44,8 @@ make hpkg
 ```
 
 The package filename includes the WebWatch version, package revision, and the
-current Haiku architecture.
+current Haiku architecture. This fork's package declares `Sikosis` as its vendor
+for compatibility with Umami Pantry.
 
 ### Legal stuff
 
