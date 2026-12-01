@@ -135,7 +135,7 @@ include $(DEVEL_DIRECTORY)/etc/makefile-engine
 
 
 PACKAGE_NAME := webwatch
-PACKAGE_VERSION := 1.5
+PACKAGE_VERSION := 1.51
 PACKAGE_REVISION := 2
 PACKAGE_ARCH := $(shell getarch)
 PACKAGE_STAGE := ../build/package

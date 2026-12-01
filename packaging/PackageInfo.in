@@ -1,5 +1,5 @@
 name webwatch
-version 1.5-2
+version 1.51-2
 architecture @ARCH@
 summary "An Internet Time clock for the Deskbar"
 description "WebWatch displays Swatch Internet Time in the Haiku Deskbar."
@@ -13,7 +13,7 @@ licenses {
 	"MIT"
 }
 provides {
-	webwatch = 1.5
+	webwatch = 1.51
 }
 requires {
 	haiku

@@ -63,6 +63,7 @@ private:
 	typedef BView super;
 
 	void OnAboutRequested();
+	void OnStartupToggled();
 	void OnQuitRequested();
 
 	// Calculates the current Internet Time.

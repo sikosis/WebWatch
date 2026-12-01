@@ -22,17 +22,106 @@
 
 #include <Alert.h>
 #include <Deskbar.h>
+#include <Directory.h>
+#include <Entry.h>
+#include <FindDirectory.h>
 #include <InterfaceDefs.h>
 #include <MenuItem.h>
+#include <Path.h>
 #include <PopUpMenu.h>
+#include <Roster.h>
 #include <String.h>
+#include <errno.h>
+#include <spawn.h>
 #include <stdio.h>
+#include <stdlib.h>
+#include <sys/wait.h>
+#include <unistd.h>
+#include <vector>
 
 #include "WatchApp.h"
 #include "WatchView.h"
 
 #undef B_TRANSLATION_CONTEXT
 #define B_TRANSLATION_CONTEXT "WatchView"
+
+extern char** environ;
+
+namespace {
+
+constexpr uint32 kToggleStartup = 'wwst';
+
+status_t StartupPath(BPath& path) {
+	status_t status = find_directory(B_USER_SETTINGS_DIRECTORY, &path);
+	if (status == B_OK)
+		status = path.Append("boot/launch/WebWatch");
+	return status;
+}
+//---------------------------------------------------------------------------------------------------------------------------------//
+
+
+status_t CopyToStartup(const BPath& destination) {
+	entry_ref ref;
+	status_t status = be_roster->FindApp(APP_SIGNATURE, &ref);
+	if (status != B_OK)
+		return status;
+
+	BPath source(&ref);
+	if (source.InitCheck() != B_OK)
+		return source.InitCheck();
+
+	BPath directory;
+	status = destination.GetParent(&directory);
+	if (status != B_OK)
+		return status;
+	if (!BEntry(directory.Path()).IsDirectory()) {
+		status = create_directory(directory.Path(), 0755);
+		if (status != B_OK)
+			return status;
+	}
+
+	// Stage outside launch so Haiku never starts a partially copied binary.
+	BPath stagingDirectory;
+	status = directory.GetParent(&stagingDirectory);
+	if (status != B_OK)
+		return status;
+	BString templatePath(stagingDirectory.Path());
+	templatePath << "/.webwatch-XXXXXX";
+	std::vector<char> temporary(templatePath.String(),
+		templatePath.String() + templatePath.Length() + 1);
+	int fd = mkstemp(temporary.data());
+	if (fd < 0)
+		return errno;
+	close(fd);
+
+	char command[] = "cp";
+	char preserve[] = "-p";
+	char* args[] = {command, preserve, const_cast<char*>(source.Path()),
+		temporary.data(), nullptr};
+	pid_t child;
+	status = posix_spawn(&child, "/boot/system/bin/cp", nullptr, nullptr,
+		args, environ);
+	if (status == B_OK) {
+		int result;
+		pid_t waited;
+		do {
+			waited = waitpid(child, &result, 0);
+		} while (waited < 0 && errno == EINTR);
+		if (waited < 0)
+			status = errno;
+		else if (!WIFEXITED(result) || WEXITSTATUS(result) != 0)
+			status = B_ERROR;
+		else if (rename(temporary.data(), destination.Path()) != 0)
+			status = errno;
+	}
+	if (status != B_OK)
+		unlink(temporary.data());
+	return status;
+}
+//---------------------------------------------------------------------------------------------------------------------------------//
+
+
+}
 
 
 WatchView::WatchView()
@@ -118,6 +207,14 @@ void WatchView::MouseDown(BPoint point)
 		B_TRANSLATE("About"), 
 		new BMessage(B_ABOUT_REQUESTED)));
 
+	BPath path;
+	BMenuItem* startup = new BMenuItem(B_TRANSLATE("Open at startup"),
+		new BMessage(kToggleStartup));
+	startup->SetEnabled(StartupPath(path) == B_OK);
+	if (startup->IsEnabled())
+		startup->SetMarked(BEntry(path.Path()).Exists());
+	menu->AddItem(startup);
+
 	menu->AddItem(new BMenuItem(
 		B_TRANSLATE("Quit"), new BMessage(B_QUIT_REQUESTED)));
 
@@ -135,10 +232,33 @@ void WatchView::MessageReceived(BMessage* msg)
 	switch (msg->what) 
 	{
 		case B_ABOUT_REQUESTED: OnAboutRequested();          break;
+		case kToggleStartup:    OnStartupToggled();          break;
 		case B_QUIT_REQUESTED:  OnQuitRequested();           break;
 		default:                super::MessageReceived(msg); break;
 	}
 }
+
+
+void WatchView::OnStartupToggled() {
+	BPath path;
+	status_t status = StartupPath(path);
+	if (status == B_OK) {
+		BEntry entry(path.Path());
+		if (entry.Exists()) {
+			if (unlink(path.Path()) != 0)
+				status = errno;
+		} else
+			status = CopyToStartup(path);
+	}
+
+	if (status != B_OK) {
+		BAlert* alert = new BAlert(nullptr,
+			B_TRANSLATE("Could not change the WebWatch startup setting."),
+			B_TRANSLATE("OK"));
+		alert->Go(nullptr);
+	}
+}
+//---------------------------------------------------------------------------------------------------------------------------------//
 
 
 void WatchView::OnAboutRequested() {

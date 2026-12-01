@@ -22,6 +22,11 @@ To get rid of it, right-click `WebWatch` in the Deskbar and select the `Quit` op
 When upgrading from a build with the old application signature, remove the
 existing Deskbar item and launch WebWatch again to register the new signature.
 
+Choose **Open at startup** in the Deskbar item's menu to copy WebWatch into
+`/boot/home/config/settings/boot/launch/`. Choose it again to remove the
+startup copy. **Quit** removes the current Deskbar item and leaves the startup
+setting in place. Turn off **Open at startup** before uninstalling WebWatch.
+
 ### Building and installing
 
 Build WebWatch on Haiku from the repository root:
@@ -61,6 +66,9 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 ### History
 
+_Version v1.51_
+
+* Added an **Open at startup** toggle to the Deskbar menu.
 
 *   2017 Added to HaikuArchives on Github
 

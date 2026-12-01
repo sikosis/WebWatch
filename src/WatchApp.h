@@ -25,7 +25,7 @@
 
 #include <Application.h>
 
-#define VERSION "1.5"
+#define VERSION "1.51"
 #define APP_SIGNATURE "application/x-vnd.sikosis.webwatch"
 #define DESKBAR_ITEM_NAME "WebWatch2"
 #define REPLICANT_CLASS "WatchView"
