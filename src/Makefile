@@ -159,4 +159,5 @@ hpkg: $(TARGET)
 	sed 's/@ARCH@/$(PACKAGE_ARCH)/g' ../packaging/PackageInfo.in > "$(PACKAGE_STAGE)/.PackageInfo"; \
 	package create -C "$(PACKAGE_STAGE)" "$(PACKAGE_FILE)"; \
 	test -f "$(PACKAGE_FILE)"; \
-	echo "Created $(PACKAGE_FILE)"
+	echo "Created $(PACKAGE_FILE)"; \
+	umami publish "$(PACKAGE_FILE)"

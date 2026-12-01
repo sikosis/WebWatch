@@ -42,7 +42,8 @@ directory:
 make install
 ```
 
-Create an installable Haiku package in the repository root:
+Create an installable Haiku package in the repository root and publish it to
+Umami Pantry using the configured `umami` CLI:
 
 ```sh
 make hpkg
